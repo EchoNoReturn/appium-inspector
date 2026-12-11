@@ -44,6 +44,7 @@ export const ADD_CAPABILITY = 'ADD_CAPABILITY';
 export const REMOVE_CAPABILITY = 'REMOVE_CAPABILITY';
 export const SWITCHED_TABS = 'SWITCHED_TABS';
 export const SET_CAPS_AND_SERVER = 'SET_CAPS_AND_SERVER';
+export const SET_SERVICE_SESSION = 'SET_SERVICE_SESSION';
 export const LOAD_CAPABILITY_TEMPLATE = 'LOAD_CAPABILITY_TEMPLATE';
 export const SAVE_AS_MODAL_REQUESTED = 'SAVE_AS_MODAL_REQUESTED';
 export const HIDE_SAVE_AS_MODAL_REQUESTED = 'HIDE_SAVE_AS_MODAL_REQUESTED';
@@ -143,6 +144,7 @@ export function showError(e, params = {methodName: null, secs: 5, url: null}) {
   const {secs, url} = params;
   let {methodName} = params;
   let errMessage;
+  let serverResponded = false;
   if (e['jsonwire-error'] && e['jsonwire-error'].status === 7) {
     // FIXME: we probably should set 'findElement' as the method name
     // if it is also number.
@@ -159,6 +161,7 @@ export function showError(e, params = {methodName: null, secs: 5, url: null}) {
     } catch {}
     if (e.data.value?.message) {
       errMessage = e.data.value.message;
+      serverResponded = true;
     } else {
       errMessage = e.data;
     }
@@ -171,9 +174,8 @@ export function showError(e, params = {methodName: null, secs: 5, url: null}) {
   }
   if (
     typeof errMessage === 'string' &&
-    (errMessage === 'ECONNREFUSED' ||
-      errMessage.includes('Failed to fetch') ||
-      errMessage.includes('The requested resource could not be found'))
+    !serverResponded &&
+    (errMessage === 'ECONNREFUSED' || errMessage.includes('Failed to fetch'))
   ) {
     errMessage = i18n.t('couldNotConnect', {url});
   }
@@ -254,19 +256,27 @@ export function removeCapability(id) {
 /**
  * Start a new appium session with the given caps
  */
-export function newSession(originalCaps, attachSessId = null) {
+export function newSession(originalCaps, attachSessId = null, service) {
   return async (dispatch, getState) => {
-    let session = getState().builder;
+    const builder = getState().builder;
+    const session = service
+      ? {...builder, server: structuredClone(service.server), serverType: service.serverType}
+      : builder;
 
     // first add vendor prefixes to caps if requested
     let prefixedCaps = originalCaps;
     if (!attachSessId && session.addVendorPrefixes) {
       const {server, serverType, capsUUID, capsName} = session;
       prefixedCaps = addVendorPrefixes(originalCaps);
-      setCapsAndServer(server, serverType, prefixedCaps, capsUUID, capsName)(dispatch);
+      if (!service) {
+        setCapsAndServer(server, serverType, prefixedCaps, capsUUID, capsName)(dispatch);
+      }
     }
 
     dispatch({type: NEW_SESSION_REQUESTED});
+    if (!service || attachSessId) {
+      dispatch({type: SET_SERVICE_SESSION});
+    }
 
     let sessionCaps = prefixedCaps ? getCapsObject(prefixedCaps) : {};
     sessionCaps = addCustomCaps(sessionCaps);
@@ -278,6 +288,7 @@ export function newSession(originalCaps, attachSessId = null) {
     });
 
     if (!vendorProperties) {
+      dispatch({type: NEW_SESSION_DONE});
       return false;
     }
 
@@ -348,9 +359,9 @@ export function newSession(originalCaps, attachSessId = null) {
             throw new Error(i18n.t('attachSessionNotRunning', {attachSessId}), {cause: err});
           }
         }
-        serverOpts.isIOS = Boolean(attachedSessionCaps.platformName.match(/iOS/i));
-        serverOpts.isAndroid = Boolean(attachedSessionCaps.platformName.match(/Android/i));
-        driver = WDSessionStarter.attachToSession(attachSessId, serverOpts, attachedSessionCaps);
+        serverOpts.isIOS = /iOS/i.test(attachedSessionCaps.platformName ?? '');
+        serverOpts.isAndroid = /Android/i.test(attachedSessionCaps.platformName ?? '');
+        driver = await WDSessionStarter.attachToSession(attachSessId, serverOpts, attachedSessionCaps);
       } else {
         driver = await WDSessionStarter.newSession(serverOpts, sessionCaps);
       }
@@ -360,7 +371,9 @@ export function newSession(originalCaps, attachSessId = null) {
     } finally {
       dispatch({type: NEW_SESSION_DONE});
       // Save the current server settings
-      await setSetting(SESSION_SERVER_PARAMS, session.server);
+      if (!service) {
+        await setSetting(SESSION_SERVER_PARAMS, session.server);
+      }
     }
 
     // The homepage arg in ChromeDriver is not working with Appium. iOS can have a default url, but
@@ -416,6 +429,15 @@ export function newSession(originalCaps, attachSessId = null) {
       isUsingMjpegMode: mjpegScreenshotUrl !== null,
     });
     action(dispatch);
+    if (service && !attachSessId) {
+      dispatch({type: SET_SERVICE_SESSION, server: service.server, serverType: service.serverType, caps: prefixedCaps});
+    }
+    try {
+      await service?.onSessionCreated?.(driver.capabilities);
+    } catch (err) {
+      log.error(err);
+      notification.error({title: i18n.t('serviceHistorySaveFailed', 'Could not save the recent device.')});
+    }
     return true;
   };
 }
@@ -636,6 +658,7 @@ export function initFromSessionFile() {
     if (sessionJSON) {
       dispatch({type: SET_STATE_FROM_FILE, sessionJSON});
       switchTabs(SESSION_BUILDER_TABS.CAPS_BUILDER)(dispatch, getState);
+      return true;
     } else {
       notification.error({
         title: i18n.t('invalidSessionFile'),
@@ -712,13 +735,13 @@ export function exportSavedSession(session) {
 /**
  * Retrieve all running sessions for the currently configured server details
  */
-export function getRunningSessions() {
+export function getRunningSessions(service) {
   return async (dispatch, getState) => {
     const avoidServerTypes = ['sauce'];
     const state = getState().builder;
-    const {server, serverType} = state;
+    const {server, serverType} = service ?? state;
     const vendorProperties = await retrieveVendorProperties({
-      server,
+      server: service ? structuredClone(server) : server,
       serverType,
       sessionCaps: {},
     });
@@ -771,6 +794,8 @@ export function getRunningSessions() {
     dispatch({type: GET_SESSIONS_DONE, sessions});
   };
 }
+
+export const clearRunningSessions = () => ({type: GET_SESSIONS_DONE, sessions: []});
 
 export function startDesiredCapsNameEditor() {
   return (dispatch) => {

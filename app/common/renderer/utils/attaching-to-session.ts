@@ -135,11 +135,15 @@ export async function fetchSessionInformation<T = unknown>({
   headers,
   ...params
 }: Omit<Options, 'headers'> & {url: string; headers?: Record<string, string>}): Promise<T> {
+  const requestHeaders = {'content-type': 'application/json; charset=utf-8', ...headers};
+  const bridge = globalThis.window as
+    | (Window & {electronIPC?: {fetchWebDriverSessionInfo: (options: object) => Promise<T>}})
+    | undefined;
+  if (bridge?.electronIPC) {
+    return await bridge.electronIPC.fetchWebDriverSessionInfo({url, headers: requestHeaders, timeout: params.timeout});
+  }
   return await ky(url, {
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      ...headers,
-    },
+    headers: requestHeaders,
     ...params,
   }).json<T>();
 }

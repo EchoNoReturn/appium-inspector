@@ -1,0 +1,129 @@
+.heading {
+  padding-inline-end: 24px;
+}
+
+.modal :global(.ant-modal-header) {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.modal :global(.ant-modal-footer) {
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  padding-top: 12px;
+  margin-top: 16px;
+}
+
+.form,
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fields {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.form :global(.ant-select) {
+  width: 100%;
+}
+
+.providerFields :global(.ant-space-compact) {
+  min-width: 0;
+}
+
+.providerFields > div > div {
+  min-width: 0;
+}
+
+.form :global(.ant-radio-group) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form :global(.ant-radio-button-wrapper) {
+  border-radius: var(--ant-border-radius, 6px);
+  border-inline-start-width: 1px;
+}
+
+.form :global(.ant-radio-button-wrapper)::before {
+  display: none;
+}
+
+.endpoint {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px 12px;
+  align-items: end;
+}
+
+.ssl {
+  align-items: center;
+  min-height: 32px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.footerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.footerActions :global(.ant-btn) + :global(.ant-btn) {
+  margin-inline-start: 0;
+}
+
+.description,
+.deviceRow {
+  overflow-wrap: anywhere;
+}
+
+.deviceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  white-space: normal;
+}
+
+.deviceName {
+  flex: 1 1 120px;
+}
+
+.deviceDetail {
+  flex: 2 1 140px;
+}
+
+.json {
+  font-family: ui-monospace, monospace;
+}
+
+@media (max-width: 440px) {
+  .endpoint {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}

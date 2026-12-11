@@ -28,6 +28,7 @@ import AdvancedServerParams from './ServerDetails/AdvancedServerParams.jsx';
 import CloudProviders from './ServerDetails/CloudProviders.jsx';
 import CloudProviderSelector from './ServerDetails/CloudProviderSelector.jsx';
 import ServerTabCustom from './ServerDetails/ServerTabCustom.jsx';
+import ServiceWorkspace from './ServiceWorkspace/ServiceWorkspace.js';
 
 import styles from './SessionBuilder.module.css';
 
@@ -75,6 +76,8 @@ const Session = () => {
 
   const navigate = useNavigate();
   const {t} = useTranslation();
+  const [initialized, setInitialized] = useState(false);
+  const [classicBuilder, setClassicBuilder] = useState(false);
 
   const [isNarrow, setIsNarrow] = useState(
     window.innerWidth > 0 && window.innerWidth < SESSION_BUILDER_NARROW_LAYOUT_BREAKPOINT,
@@ -92,13 +95,15 @@ const Session = () => {
   };
 
   const loadNewSession = useCallback(
-    async (caps, attachSessId = null) => {
+    async (caps, attachSessId = null, service) => {
       if (isCapabilitySetEmpty(caps) && !attachSessId) {
         return showError(new Error(t('noCapsFound', {url: LINKS.ADD_CAPS_DOCS})), {secs: 0});
       }
-      if (await newSession(structuredClone(caps), attachSessId)) {
+      if (await newSession(structuredClone(caps), attachSessId, service)) {
         navigate('/inspector', {replace: true});
+        return true;
       }
+      return false;
     },
     [navigate, newSession, showError, t],
   );
@@ -113,10 +118,16 @@ const Session = () => {
         await setSavedServerParams();
         await setLocalServerParams();
         await setPortFromUrl();
-        initFromQueryString(loadNewSession);
-        await initFromSessionFile();
+        const openedFromUrl = new URLSearchParams(window.location.search).has('state');
+        await initFromQueryString(loadNewSession);
+        const openedFromFile = await initFromSessionFile();
+        if (openedFromFile || openedFromUrl) {
+          setClassicBuilder(true);
+        }
       } catch (e) {
         log.error(e);
+      } finally {
+        setInitialized(true);
       }
     })();
   }, [
@@ -139,9 +150,22 @@ const Session = () => {
     return () => window.removeEventListener('resize', updateIsNarrow);
   }, []);
 
+  if (!initialized) {
+    return <Spin size="large" fullscreen />;
+  }
+
+  if (!classicBuilder) {
+    return (
+      <ServiceWorkspace builder={props} loadNewSession={loadNewSession} openClassic={() => setClassicBuilder(true)} />
+    );
+  }
+
   return [
     <Spin size="large" spinning={!!newSessionLoading} key="main">
       <div className={styles.sessionContainer}>
+        <Button type="link" onClick={() => setClassicBuilder(false)} style={{alignSelf: 'flex-start'}}>
+          {t('servicesBack', 'Back to services')}
+        </Button>
         <Tabs
           activeKey={serverType}
           onChange={(tab) => handleSelectServerTab(tab)}

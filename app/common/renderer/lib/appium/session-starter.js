@@ -21,6 +21,20 @@ import webdriver from 'webdriver';
 import {DEFAULT_SERVER_PROPS} from '../../constants/webdriver.js';
 import WDSessionDriver from './session-driver.js';
 
+function remoteClient(bridge, {id, properties, commands}) {
+  const methods = commands.map((command) => [
+    command,
+    async (...args) => {
+      const {value, error} = await bridge.runWebDriverCommand(id, command, args);
+      if (error !== undefined) {
+        throw new Error(error);
+      }
+      return value;
+    },
+  ]);
+  return {...properties, ...Object.fromEntries(methods)};
+}
+
 /**
  * Class used to retrieve a webdriver session,
  * either by creating a new one, or finding an existing one,
@@ -29,16 +43,22 @@ import WDSessionDriver from './session-driver.js';
 export default class WDSessionStarter {
   static async newSession(serverOpts, capabilities = {}) {
     const safeServerOpts = {...DEFAULT_SERVER_PROPS, ...serverOpts, capabilities};
-    const sessionClient = await webdriver.newSession(safeServerOpts);
+    const bridge = globalThis.window?.electronIPC;
+    const sessionClient = bridge
+      ? remoteClient(bridge, await bridge.startWebDriver(safeServerOpts))
+      : await webdriver.newSession(safeServerOpts);
     return new WDSessionDriver(sessionClient);
   }
 
-  static attachToSession(sessionId, serverOpts, capabilities = {}) {
+  static async attachToSession(sessionId, serverOpts, capabilities = {}) {
     if (!sessionId) {
       throw new Error("Can't attach to a session without a session id");
     }
     const safeServerOpts = {sessionId, ...DEFAULT_SERVER_PROPS, ...serverOpts, capabilities};
-    const sessionClient = webdriver.attachToSession(safeServerOpts);
+    const bridge = globalThis.window?.electronIPC;
+    const sessionClient = bridge
+      ? remoteClient(bridge, await bridge.attachWebDriver(safeServerOpts))
+      : webdriver.attachToSession(safeServerOpts);
     return new WDSessionDriver(sessionClient);
   }
 }

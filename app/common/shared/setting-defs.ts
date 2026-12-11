@@ -2,6 +2,7 @@
 
 import type {ServerType} from '../renderer/constants/session-builder.js';
 import type {ClientFramework} from '../renderer/constants/session-inspector.js';
+import type {ServiceSettings} from '../renderer/lib/services/types.js';
 import type {SavedGesture} from '../renderer/types/gesture.js';
 import type {LocatorSearchHistoryEntry} from '../renderer/types/locator.js';
 import type {SavedSession} from '../renderer/types/session.js';
@@ -12,6 +13,7 @@ export const PREFERRED_LANGUAGE = 'PREFERRED_LANGUAGE';
 export const PREFERRED_THEME = 'PREFERRED_THEME';
 export const PREFER_SOURCE_FIRST = 'PREFER_SOURCE_FIRST';
 export const SAVED_SESSIONS = 'SAVED_SESSIONS';
+export const SAVED_SERVICES = 'SAVED_SERVICES';
 export const SET_SAVED_GESTURES = 'SET_SAVED_GESTURES';
 export const SERVER_ARGS = 'SERVER_ARGS';
 export const SESSION_SERVER_PARAMS = 'SESSION_SERVER_PARAMS';
@@ -43,6 +45,7 @@ export interface Settings {
   [PREFERRED_THEME]: Theme;
   [PREFER_SOURCE_FIRST]: boolean;
   [SAVED_SESSIONS]: SavedSession[];
+  [SAVED_SERVICES]: ServiceSettings;
   [SET_SAVED_GESTURES]: SavedGesture[];
   [SERVER_ARGS]: Record<string, unknown> | null;
   [SESSION_SERVER_PARAMS]: Record<string, unknown> | null;
@@ -61,6 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   [PREFERRED_THEME]: 'system',
   [PREFER_SOURCE_FIRST]: false,
   [SAVED_SESSIONS]: [],
+  [SAVED_SERVICES]: {services: [], importedSessionIds: [], migratedLastServer: false},
   [SET_SAVED_GESTURES]: [],
   [SERVER_ARGS]: null,
   [SESSION_SERVER_PARAMS]: null,

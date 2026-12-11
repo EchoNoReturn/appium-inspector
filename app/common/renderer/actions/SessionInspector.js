@@ -301,7 +301,8 @@ export function restartSession(error, params) {
       duration: 3,
     });
     const quitSes = quitSession();
-    const newSes = newSession(getState().builder.caps);
+    const {activeServiceSession, caps} = getState().builder;
+    const newSes = newSession(activeServiceSession?.caps ?? caps, null, activeServiceSession);
     const getPageSrc = applyClientMethod({methodName: 'getPageSource'});
     const storeSessionSet = storeSessionSettings();
     const getSavedClientFrame = getSavedClientFramework();

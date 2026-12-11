@@ -1,0 +1,388 @@
+.workspace,
+.drawer {
+  --workspace-background: #f4f6fa;
+  --workspace-card: #fff;
+  --workspace-text: #142036;
+  --workspace-muted: #59677b;
+  --workspace-border: #dde4ee;
+  --workspace-blue: #245cca;
+  --workspace-selection: #eef4ff;
+  --workspace-online: #13704b;
+  --workspace-offline: #a92d38;
+  --workspace-warning: #8a570c;
+}
+
+:global(body.dark) :is(.workspace, .drawer) {
+  --workspace-background: #191919;
+  --workspace-card: #232323;
+  --workspace-text: #edf2fb;
+  --workspace-muted: #adb9cb;
+  --workspace-border: #3c4858;
+  --workspace-blue: #87afff;
+  --workspace-selection: #1c304d;
+  --workspace-online: #72d8ac;
+  --workspace-offline: #ffa9ae;
+  --workspace-warning: #f7c97b;
+}
+
+.workspace {
+  background: var(--workspace-background);
+  min-height: 100vh;
+}
+.header {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 0 30px;
+  background: var(--workspace-card);
+  border-bottom: 1px solid var(--workspace-border);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--workspace-text);
+  white-space: nowrap;
+}
+.brand > span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #fff;
+  background: #245cca;
+}
+.header nav {
+  display: flex;
+  align-self: stretch;
+  gap: 22px;
+  margin-inline-end: auto;
+}
+.header nav button {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--workspace-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 3px 0 0;
+  white-space: nowrap;
+}
+.header nav .activeTab {
+  color: var(--workspace-blue);
+  border-bottom-color: var(--workspace-blue);
+}
+.main {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 24px 48px 30px;
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.toolbar h1,
+.drawer h2,
+.drawer h3,
+.toolCard h2 {
+  margin: 0;
+  color: var(--workspace-text);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.toolbar h1 {
+  font-size: 18px;
+}
+.toolbar :global(.ant-btn-primary),
+.drawer :global(.ant-btn-primary),
+.toolCard :global(.ant-btn-primary) {
+  background: #245cca;
+}
+.toolbar :global(.ant-btn),
+.drawerActions :global(.ant-btn),
+.toolCard :global(.ant-btn) {
+  min-height: 34px;
+}
+.list,
+.deviceList,
+.toolCard {
+  background: var(--workspace-card);
+  border: 1px solid var(--workspace-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.listHeader,
+.serviceRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(106px, 0.25fr) 16px;
+  gap: 14px;
+  align-items: center;
+  padding: 0 19px;
+}
+.listHeader {
+  min-height: 40px;
+  color: var(--workspace-muted);
+  font-weight: 600;
+}
+.serviceRow,
+.deviceRow,
+.capabilityRow {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--workspace-border);
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  color: var(--workspace-text);
+}
+.serviceRow {
+  min-height: 76px;
+}
+.serviceRow:hover,
+.selectedRow,
+.deviceRow:not(:disabled):hover,
+.capabilityRow:not(:disabled):hover {
+  background: var(--workspace-selection);
+}
+.workspace button:focus-visible,
+.drawer button:focus-visible {
+  outline: 2px solid #306be8;
+  outline-offset: -2px;
+}
+.serviceName {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 13px;
+  align-items: center;
+}
+.serviceName strong,
+.deviceName strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.serviceName small,
+.deviceName small {
+  display: block;
+  color: var(--workspace-muted);
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.serviceIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--workspace-blue);
+  border-radius: 8px;
+  background: var(--workspace-selection);
+  flex: 0 0 auto;
+}
+.address {
+  color: var(--workspace-muted);
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.notice {
+  margin-top: 18px;
+  margin-bottom: 12px;
+}
+.classic {
+  padding-inline: 0;
+  color: var(--workspace-muted);
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.online {
+  color: var(--workspace-online);
+}
+.offline {
+  color: var(--workspace-offline);
+}
+.auth,
+.not-ready,
+.unauthorized {
+  color: var(--workspace-warning);
+}
+.unknown,
+.muted {
+  color: var(--workspace-muted);
+}
+.drawerHeader {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--workspace-border);
+}
+.drawerTitleRow,
+.drawerActions,
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drawerTitleRow {
+  flex-wrap: wrap;
+}
+.drawerTitleRow h2 {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.drawerActions {
+  margin-inline-start: auto;
+  gap: 4px;
+}
+.drawerHeader small {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.drawerContent {
+  display: grid;
+  gap: 16px;
+  padding: 16px 22px;
+}
+.sectionHeading {
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.sectionHeading h3 {
+  font-size: 16px;
+}
+.sectionHeading + p {
+  margin: 0 0 8px;
+}
+.emptyDevices {
+  color: var(--workspace-muted);
+  padding: 14px;
+  border: 1px dashed var(--workspace-border);
+  border-radius: 8px;
+}
+.deviceRow,
+.capabilityRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  min-height: 54px;
+}
+.deviceRow:first-child,
+.capabilityRow:first-child {
+  border-top: 0;
+}
+.deviceRow:disabled,
+.capabilityRow:disabled {
+  cursor: not-allowed;
+}
+.capabilityRow {
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  min-height: 42px;
+}
+.capabilityRow strong {
+  overflow-wrap: anywhere;
+}
+.capabilityRow small {
+  color: var(--workspace-muted);
+}
+.toolCard {
+  padding: 18px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.toolCard h2 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.toolCard > :last-child {
+  align-self: center;
+}
+.toolBody {
+  min-width: 0;
+  flex: 1;
+}
+.toolBody code {
+  display: block;
+  margin: 4px 0;
+}
+
+@media (max-width: 720px) {
+  .header {
+    padding: 0 16px;
+    gap: 14px;
+  }
+  .header nav {
+    gap: 12px;
+  }
+  .brand {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .main {
+    padding: 16px;
+  }
+  .listHeader {
+    display: none;
+  }
+  .serviceRow {
+    grid-template-columns: minmax(0, 1fr) auto 14px;
+    padding: 12px;
+    gap: 6px 10px;
+  }
+  .serviceName {
+    grid-column: 1;
+  }
+  .serviceRow .address {
+    grid-column: 1;
+    grid-row: 2;
+    padding-inline-start: 50px;
+  }
+  .serviceRow .status {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .serviceRow > svg {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .toolCard {
+    flex-wrap: wrap;
+  }
+  .toolCard > :last-child {
+    margin-inline-start: 52px;
+  }
+}
+
+@media (max-width: 540px) {
+  .drawerRoot :global(.ant-drawer-content-wrapper) {
+    width: 100vw !important;
+  }
+}

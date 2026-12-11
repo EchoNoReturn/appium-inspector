@@ -3,11 +3,15 @@ import {readFile} from 'node:fs/promises';
 import {ipcMain, nativeTheme, shell} from 'electron';
 import settings from 'electron-settings';
 
+import {setupDeviceToolIPC} from './device-tools.js';
 import i18n from './i18next.js';
+import {setupWebDriverIPC} from './webdriver.js';
 
 export const isDev = process.env.NODE_ENV === 'development';
 
 export function setupIPCListeners(getOpenFilePath) {
+  setupDeviceToolIPC();
+  setupWebDriverIPC();
   ipcMain.handle('settings:has', async (_evt, key) => await settings.has(key));
   ipcMain.handle('settings:set', async (_evt, key, value) => await settings.set(key, value));
   ipcMain.handle('settings:get', async (_evt, key) => await settings.get(key));

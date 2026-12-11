@@ -35,6 +35,7 @@ import {
   SET_SAVE_AS_TEXT,
   SET_SERVER,
   SET_SERVER_PARAM,
+  SET_SERVICE_SESSION,
   SET_STATE_FROM_FILE,
   SET_STATE_FROM_URL,
   SHOW_DESIRED_CAPS_JSON_ERROR,
@@ -100,7 +101,7 @@ export default function builder(state = INITIAL_STATE, action) {
       return omit(nextState, 'newSessionRequested');
 
     case NEW_SESSION_DONE:
-      return omit(state, 'newSessionLoading');
+      return omit(state, 'newSessionLoading', 'newSessionRequested');
 
     case ADD_CAPABILITY:
       return {
@@ -127,6 +128,14 @@ export default function builder(state = INITIAL_STATE, action) {
                 [action.name]: action.value,
               },
         ),
+      };
+
+    case SET_SERVICE_SESSION:
+      return {
+        ...state,
+        activeServiceSession: action.server
+          ? {server: action.server, serverType: action.serverType, caps: action.caps}
+          : null,
       };
 
     case SET_CAPS_AND_SERVER:

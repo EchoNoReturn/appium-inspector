@@ -17,7 +17,7 @@ const ManualIdInputAndRefreshBtn = ({loadNewSession, getRunningSessions}) => {
 
   return (
     <div className={styles.discoveredSessionsListControls}>
-      <Space.Compact style={{width: '550px'}}>
+      <Space.Compact style={{width: 'min(100%, 550px)'}}>
         <Input
           placeholder={t('enterSessionID')}
           allowClear={true}
@@ -26,7 +26,7 @@ const ManualIdInputAndRefreshBtn = ({loadNewSession, getRunningSessions}) => {
         <Button
           type={BUTTON.PRIMARY}
           disabled={!manualSessionId || manualSessionId.trim() === ''}
-          onClick={() => loadNewSession(null, manualSessionId)}
+          onClick={() => loadNewSession(null, manualSessionId.trim())}
           icon={<IconLinkPlus size={18} />}
         >
           {t('attachToSession')}
